@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Toán Cuối Kì — Trắc nghiệm &amp; Lý thuyết</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('toan_cuoi_ki_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header (Home / Theory / History) -->
+    <header id="main-header" class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">∑</span>
+          <div>
+            <h1 id="site-title" class="brand-title">Ôn tập Toán Cuối Kì</h1>
+            <p id="site-subtitle" class="brand-subtitle">Trắc nghiệm, Lý thuyết &amp; Ma trận đề thi</p>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Điều hướng chính">
+          <button type="button" class="nav-tab is-active" data-tab="home">Trang chủ</button>
+          <button type="button" class="nav-tab" data-tab="theory">Lý thuyết &amp; Ma trận đề thi</button>
+          <button type="button" class="nav-tab" data-tab="history">Lịch sử làm bài</button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="theme-toggle-main" class="btn btn-icon theme-toggle-btn" title="Chuyển giao diện Sáng/Tối" aria-label="Chuyển giao diện Sáng/Tối">
+            <span class="theme-icon-light" aria-hidden="true">🌙</span>
+            <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quiz Sticky Header (Visible only during quiz/review) -->
+    <header id="quiz-header" class="quiz-header hidden">
+      <div class="container quiz-header-inner">
+        <div class="quiz-header-left">
+          <button type="button" id="btn-exit-quiz" class="btn btn-ghost btn-sm">← Thoát</button>
+          <div class="quiz-meta-info">
+            <span id="quiz-mode-badge" class="badge badge-primary">Thi thử</span>
+            <span id="quiz-topic-label" class="quiz-topic-text">Tất cả chủ đề</span>
+          </div>
+        </div>
+
+        <div class="quiz-header-center">
+          <div id="quiz-timer" class="timer-pill" aria-live="polite">
+            <span aria-hidden="true">⏱</span>
+            <span id="quiz-timer-text">00:00</span>
+          </div>
+          <div class="progress-pill">
+            <span id="quiz-progress-text">Đã làm: 0/0</span>
+            <div class="progress-bar-track" aria-hidden="true">
+              <div id="quiz-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-header-right">
+          <button type="button" id="btn-mobile-nav" class="btn btn-outline btn-sm mobile-only">
+            Bảng câu hỏi
+          </button>
+          <button type="button" id="btn-submit-quiz" class="btn btn-primary btn-sm">
+            Nộp bài
+          </button>
+          <button type="button" id="theme-toggle-quiz" class="btn btn-icon theme-toggle-btn" title="Chuyển giao diện Sáng/Tối" aria-label="Chuyển giao diện Sáng/Tối">
+            <span class="theme-icon-light" aria-hidden="true">🌙</span>
+            <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Data Missing / Warning Banner -->
+      <div id="data-warning" class="container hidden">
+        <div class="alert alert-warning">
+          <strong>Chưa tải được dữ liệu đề thi:</strong> Không tìm thấy <code>window.QUIZ_DATA</code> hoặc danh sách câu hỏi đang trống. Vui lòng kiểm tra tệp <code>./data/quiz-data.js</code>.
+        </div>
+      </div>
+
+      <!-- TAB 1: HOME -->
+      <section id="view-home" class="container view-section">
+        <div id="home-stats" class="stats-grid"></div>
+
+        <div class="mode-grid">
+          <!-- Mock Exam Card -->
+          <article class="card mode-card">
+            <div class="card-header">
+              <span class="badge badge-primary">Chế độ 1</span>
+              <h2>Thi thử</h2>
+              <p class="card-desc">Làm bài theo cấu trúc đề thi có bấm giờ hoặc không giới hạn, chấm điểm thang 10 và xem lời giải chi tiết sau khi nộp.</p>
+            </div>
+            <div class="card-body form-stack">
+              <div class="form-group">
+                <label for="mock-count">Số lượng câu hỏi</label>
+                <select id="mock-count" class="form-control">
+                  <option value="all">Tất cả câu hỏi</option>
+                  <option value="10">10 câu</option>
+                  <option value="20">20 câu</option>
+                  <option value="30">30 câu</option>
+                  <option value="40">40 câu</option>
+                  <option value="50">50 câu</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="mock-timer">Thời gian làm bài</label>
+                <select id="mock-timer" class="form-control">
+                  <option value="0">Không giới hạn thời gian</option>
+                  <option value="15">15 phút</option>
+                  <option value="30">30 phút</option>
+                  <option value="45" selected>45 phút</option>
+                  <option value="60">60 phút</option>
+                  <option value="90">90 phút</option>
+                </select>
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <input type="checkbox" id="mock-shuffle-q" checked />
+                  <span>Trộn thứ tự câu hỏi</span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="mock-shuffle-opt" />
+                  <span>Trộn thứ tự đáp án A/B/C/D</span>
+                </label>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button type="button" id="btn-start-mock" class="btn btn-primary btn-block">Bắt đầu thi thử</button>
+            </div>
+          </article>
+
+          <!-- Topic Practice Card -->
+          <article class="card mode-card">
+            <div class="card-header">
+              <span class="badge badge-accent">Chế độ 2</span>
+              <h2>Luyện tập theo chủ đề</h2>
+              <p class="card-desc">Chọn một chủ đề/chương cụ thể để ôn luyện tập trung, kiểm tra đáp án và xem lại slide bài giảng gốc.</p>
+            </div>
+            <div class="card-body form-stack">
+              <div class="form-group">
+                <label for="practice-topic">Chọn chủ đề</label>
+                <select id="practice-topic" class="form-control">
+                  <option value="all">Tất cả chủ đề</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="practice-timer">Thời gian làm bài</label>
+                <select id="practice-timer" class="form-control">
+                  <option value="0" selected>Không giới hạn thời gian</option>
+                  <option value="15">15 phút</option>
+                  <option value="30">30 phút</option>
+                  <option value="45">45 phút</option>
+                </select>
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <input type="checkbox" id="practice-shuffle-q" />
+                  <span>Trộn thứ tự câu hỏi</span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="practice-shuffle-opt" />
+                  <span>Trộn thứ tự đáp án A/B/C/D</span>
+                </label>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button type="button" id="btn-start-practice" class="btn btn-accent btn-block">Bắt đầu luyện tập</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: THEORY & MATRICES -->
+      <section id="view-theory" class="container view-section hidden">
+        <div class="section-block">
+          <div class="section-heading">
+            <h2>Ma trận đề thi</h2>
+            <p>Cấu trúc phân bổ nội dung và mức độ kiến thức từ tài liệu ôn tập.</p>
+          </div>
+          <div id="matrices-container" class="matrices-list"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-heading theory-heading-row">
+            <div>
+              <h2>Lý thuyết trọng tâm theo chủ đề</h2>
+              <p>Tổng hợp định nghĩa, tính chất và công thức cần nhớ.</p>
+            </div>
+            <div class="theory-filter-wrap">
+              <label for="theory-topic-filter" class="sr-only">Lọc theo chủ đề</label>
+              <select id="theory-topic-filter" class="form-control">
+                <option value="all">Tất cả chủ đề</option>
+              </select>
+            </div>
+          </div>
+          <div id="theory-container" class="theory-groups"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HISTORY -->
+      <section id="view-history" class="container view-section hidden">
+        <div class="section-heading history-heading-row">
+          <div>
+            <h2>Lịch sử làm bài</h2>
+            <p>Lưu trữ kết quả các lần thi thử và luyện tập trên trình duyệt của bạn.</p>
+          </div>
+          <button type="button" id="btn-clear-history" class="btn btn-danger-outline btn-sm">Xóa lịch sử</button>
+        </div>
+        <div id="history-container"></div>
+      </section>
+
+      <!-- QUIZ & REVIEW VIEW -->
+      <section id="view-quiz" class="container view-section hidden">
+        <!-- Post-Submission Summary Card -->
+        <div id="review-summary" class="card summary-card hidden">
+          <div class="summary-top">
+            <div class="summary-score-box">
+              <span class="summary-score-label">Điểm số</span>
+              <span id="summary-score-value" class="summary-score-value">0.00</span>
+              <span class="summary-score-scale">/ 10</span>
+            </div>
+            <div class="summary-metrics">
+              <div class="metric-item">
+                <span class="metric-label">Số câu đúng</span>
+                <strong id="summary-correct-value" class="metric-value">0/0</strong>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Thời gian làm bài</span>
+                <strong id="summary-duration-value" class="metric-value">00:00</strong>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Tỉ lệ chính xác</span>
+                <strong id="summary-accuracy-value" class="metric-value">0%</strong>
+              </div>
+            </div>
+          </div>
+          <div class="summary-actions">
+            <div class="filter-group" role="group" aria-label="Lọc câu hỏi sau khi nộp">
+              <button type="button" id="btn-filter-all" class="btn btn-sm btn-primary">Tất cả</button>
+              <button type="button" id="btn-filter-wrong" class="btn btn-sm btn-outline">Chỉ xem câu sai</button>
+            </div>
+            <div class="action-group">
+              <button type="button" id="btn-retry-wrong" class="btn btn-sm btn-accent">Làm lại các câu sai</button>
+              <button type="button" id="btn-new-quiz" class="btn btn-sm btn-outline">Làm bài mới</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-layout">
+          <!-- Main Questions Column -->
+          <div id="questions-list" class="questions-column"></div>
+
+          <!-- Question Navigator Sidebar / Mobile Drawer -->
+          <aside id="question-navigator" class="navigator-sidebar" aria-label="Bảng điều hướng câu hỏi">
+            <div class="navigator-card card">
+              <div class="navigator-header">
+                <h3>Danh sách câu hỏi</h3>
+                <button type="button" id="btn-close-mobile-nav" class="btn btn-ghost btn-sm mobile-only" aria-label="Đóng bảng câu hỏi">✕</button>
+              </div>
+              <div class="navigator-legend">
+                <span class="legend-item"><span class="dot dot-default"></span> Chưa làm</span>
+                <span class="legend-item"><span class="dot dot-answered"></span> Đã làm</span>
+                <span class="legend-item"><span class="dot dot-flagged"></span> Gắn cờ</span>
+              </div>
+              <div id="navigator-legend-review" class="navigator-legend hidden">
+                <span class="legend-item"><span class="dot dot-correct"></span> Đúng</span>
+                <span class="legend-item"><span class="dot dot-wrong"></span> Sai</span>
+                <span class="legend-item"><span class="dot dot-unanswered"></span> Bỏ qua</span>
+              </div>
+              <div id="navigator-grid" class="navigator-grid"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <h3 id="confirm-modal-title">Xác nhận</h3>
+      <p id="confirm-modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-modal-cancel" class="btn btn-outline">Hủy</button>
+        <button type="button" id="confirm-modal-ok" class="btn btn-primary">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide Image Lightbox Modal -->
+  <div id="slide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="slide-modal-title">
+    <div class="lightbox-card">
+      <div class="lightbox-header">
+        <h3 id="slide-modal-title">Ảnh slide gốc</h3>
+        <button type="button" id="slide-modal-close" class="btn btn-ghost btn-sm" aria-label="Đóng cửa sổ ảnh">✕ Đóng</button>
+      </div>
+      <div class="lightbox-body">
+        <button type="button" id="slide-prev" class="btn btn-icon lightbox-nav-btn" aria-label="Ảnh trước">‹</button>
+        <div class="lightbox-image-wrap">
+          <img id="slide-modal-img" src="" alt="Ảnh slide gốc" />
+        </div>
+        <button type="button" id="slide-next" class="btn btn-icon lightbox-nav-btn" aria-label="Ảnh sau">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <span id="slide-modal-caption" class="lightbox-caption"></span>
+        <div id="slide-modal-thumbs" class="lightbox-thumbs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="./data/quiz-data.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
