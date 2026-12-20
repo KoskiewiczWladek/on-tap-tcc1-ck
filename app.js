@@ -527,7 +527,7 @@
     });
   }
 
-  function startQuiz({ sourceQuestions, modeLabel, topicName, timeLimitMinutes, shuffleQuestions, shuffleOptions }) {
+  function startQuiz({ sourceQuestions, modeLabel, topicName, timeLimitMinutes, shuffleQuestions, shuffleOptions, instantFeedback = false }) {
     if (!sourceQuestions || !sourceQuestions.length) {
       openConfirm('Thông báo', 'Không có câu hỏi nào phù hợp để bắt đầu bài làm.', 'Đóng', closeConfirm);
       return;
@@ -545,6 +545,7 @@
       answers: {},
       flagged: {},
       submitted: false,
+      instantFeedback: Boolean(instantFeedback),
       filterMode: 'all',
       timeLimitSec,
       elapsedSec: 0,
@@ -554,7 +555,7 @@
     $('quiz-mode-badge').textContent = modeLabel;
     $('quiz-topic-label').textContent = topicName;
     $('review-summary').classList.add('hidden');
-    $('navigator-legend-review').classList.add('hidden');
+    $('navigator-legend-review').classList.toggle('hidden', !state.quiz.instantFeedback);
     $('btn-submit-quiz').classList.remove('hidden');
 
     switchTab('quiz');
@@ -610,19 +611,79 @@
     $('quiz-progress-fill').style.width = `${pct}%`;
   }
 
+  function buildSolutionBox(item, index, userAns) {
+    const q = item.raw;
+    const isCorrect = userAns === item.displayCorrectAnswer;
+    const isUnanswered = !userAns;
+
+    const solBox = document.createElement('div');
+    const statusClass = isCorrect ? 'is-correct' : isUnanswered ? 'is-unanswered' : 'is-wrong';
+    solBox.className = `solution-box ${statusClass}`;
+
+    const solHeader = document.createElement('div');
+    solHeader.className = 'solution-header';
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className =
+      'badge ' + (isCorrect ? 'badge-success' : isUnanswered ? 'badge-neutral' : 'badge-danger');
+    statusBadge.textContent = isCorrect ? 'Đúng' : isUnanswered ? 'Chưa trả lời' : 'Sai';
+
+    const compareSpan = document.createElement('span');
+    compareSpan.className = 'solution-answer-compare';
+    compareSpan.textContent = userAns
+      ? `Bạn chọn: ${userAns}  |  Đáp án đúng: ${item.displayCorrectAnswer}`
+      : `Bạn chưa chọn  |  Đáp án đúng: ${item.displayCorrectAnswer}`;
+
+    solHeader.appendChild(statusBadge);
+    solHeader.appendChild(compareSpan);
+    solBox.appendChild(solHeader);
+
+    const steps = Array.isArray(q.solutionSteps) ? q.solutionSteps : [];
+    if (steps.length) {
+      const stepsLabel = document.createElement('strong');
+      stepsLabel.textContent = 'Lời giải chi tiết:';
+      solBox.appendChild(stepsLabel);
+
+      const ol = document.createElement('ol');
+      ol.className = 'solution-steps';
+      steps.forEach((step) => {
+        const li = document.createElement('li');
+        setMathHtml(li, step);
+        ol.appendChild(li);
+      });
+      solBox.appendChild(ol);
+    }
+
+    if (Array.isArray(q.slides) && q.slides.length) {
+      const solFooter = document.createElement('div');
+      solFooter.className = 'solution-footer';
+      const slideBtn = document.createElement('button');
+      slideBtn.type = 'button';
+      slideBtn.className = 'btn btn-outline btn-sm';
+      slideBtn.textContent = `Xem ảnh slide gốc (${q.slides.length} ảnh)`;
+      slideBtn.addEventListener('click', () =>
+        openSlideLightbox(q.slides, `Slide gốc — Câu ${index + 1}`)
+      );
+      solFooter.appendChild(slideBtn);
+      solBox.appendChild(solFooter);
+    }
+
+    return solBox;
+  }
+
   function renderQuizQuestions() {
     if (!state.quiz) return;
     const container = $('questions-list');
     container.innerHTML = '';
 
-    const { items, answers, flagged, submitted, filterMode } = state.quiz;
+    const { items, answers, flagged, submitted, instantFeedback, filterMode } = state.quiz;
     let visibleCount = 0;
 
     items.forEach((item, index) => {
       const q = item.raw;
       const userAns = answers[index];
       const isCorrect = submitted && userAns === item.displayCorrectAnswer;
-      const isUnanswered = submitted && !userAns;
+      const isRevealed = submitted || (Boolean(instantFeedback) && Boolean(userAns));
 
       if (submitted && filterMode === 'wrong' && isCorrect) {
         return;
@@ -689,7 +750,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'option-btn';
-        if (submitted) {
+        if (isRevealed) {
           btn.disabled = true;
           if (optKey === item.displayCorrectAnswer) {
             btn.classList.add('is-correct');
@@ -711,13 +772,32 @@
         btn.appendChild(letterSpan);
         btn.appendChild(contentSpan);
 
-        if (!submitted) {
+        if (!isRevealed) {
           btn.addEventListener('click', () => {
             if (!state.quiz || state.quiz.submitted) return;
+            if (state.quiz.instantFeedback && state.quiz.answers[index]) return;
+
             state.quiz.answers[index] = optKey;
-            optionsList.querySelectorAll('.option-btn').forEach((b, bIdx) => {
-              b.classList.toggle('is-selected', ['A', 'B', 'C', 'D'][bIdx] === optKey);
-            });
+
+            if (state.quiz.instantFeedback) {
+              const keys = ['A', 'B', 'C', 'D'];
+              optionsList.querySelectorAll('.option-btn').forEach((b, bIdx) => {
+                const k = keys[bIdx];
+                b.disabled = true;
+                b.classList.remove('is-selected');
+                if (k === item.displayCorrectAnswer) {
+                  b.classList.add('is-correct');
+                } else if (k === optKey) {
+                  b.classList.add('is-wrong');
+                }
+              });
+              card.appendChild(buildSolutionBox(item, index, optKey));
+            } else {
+              optionsList.querySelectorAll('.option-btn').forEach((b, bIdx) => {
+                b.classList.toggle('is-selected', ['A', 'B', 'C', 'D'][bIdx] === optKey);
+              });
+            }
+
             updateQuizProgress();
             renderNavigator();
           });
@@ -728,61 +808,9 @@
 
       card.appendChild(optionsList);
 
-      // Post-submission Answer & Solution box directly below each question
-      if (submitted) {
-        const solBox = document.createElement('div');
-        const statusClass = isCorrect ? 'is-correct' : isUnanswered ? 'is-unanswered' : 'is-wrong';
-        solBox.className = `solution-box ${statusClass}`;
-
-        const solHeader = document.createElement('div');
-        solHeader.className = 'solution-header';
-
-        const statusBadge = document.createElement('span');
-        statusBadge.className =
-          'badge ' + (isCorrect ? 'badge-success' : isUnanswered ? 'badge-neutral' : 'badge-danger');
-        statusBadge.textContent = isCorrect ? 'Đúng' : isUnanswered ? 'Chưa trả lời' : 'Sai';
-
-        const compareSpan = document.createElement('span');
-        compareSpan.className = 'solution-answer-compare';
-        compareSpan.textContent = userAns
-          ? `Bạn chọn: ${userAns}  |  Đáp án đúng: ${item.displayCorrectAnswer}`
-          : `Bạn chưa chọn  |  Đáp án đúng: ${item.displayCorrectAnswer}`;
-
-        solHeader.appendChild(statusBadge);
-        solHeader.appendChild(compareSpan);
-        solBox.appendChild(solHeader);
-
-        const steps = Array.isArray(q.solutionSteps) ? q.solutionSteps : [];
-        if (steps.length) {
-          const stepsLabel = document.createElement('strong');
-          stepsLabel.textContent = 'Lời giải chi tiết:';
-          solBox.appendChild(stepsLabel);
-
-          const ol = document.createElement('ol');
-          ol.className = 'solution-steps';
-          steps.forEach((step) => {
-            const li = document.createElement('li');
-            setMathHtml(li, step);
-            ol.appendChild(li);
-          });
-          solBox.appendChild(ol);
-        }
-
-        if (Array.isArray(q.slides) && q.slides.length) {
-          const solFooter = document.createElement('div');
-          solFooter.className = 'solution-footer';
-          const slideBtn = document.createElement('button');
-          slideBtn.type = 'button';
-          slideBtn.className = 'btn btn-outline btn-sm';
-          slideBtn.textContent = `Xem ảnh slide gốc (${q.slides.length} ảnh)`;
-          slideBtn.addEventListener('click', () =>
-            openSlideLightbox(q.slides, `Slide gốc — Câu ${index + 1}`)
-          );
-          solFooter.appendChild(slideBtn);
-          solBox.appendChild(solFooter);
-        }
-
-        card.appendChild(solBox);
+      // Answer & Solution box directly below each question when submitted or answered in instantFeedback mode
+      if (isRevealed) {
+        card.appendChild(buildSolutionBox(item, index, userAns));
       }
 
       container.appendChild(card);
@@ -801,7 +829,7 @@
     const grid = $('navigator-grid');
     grid.innerHTML = '';
 
-    const { items, answers, flagged, submitted } = state.quiz;
+    const { items, answers, flagged, submitted, instantFeedback } = state.quiz;
     items.forEach((item, index) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -809,7 +837,7 @@
       btn.textContent = String(index + 1);
 
       const userAns = answers[index];
-      if (submitted) {
+      if (submitted || (instantFeedback && userAns)) {
         if (!userAns) {
           btn.classList.add('is-unanswered');
         } else if (userAns === item.displayCorrectAnswer) {
@@ -972,7 +1000,8 @@
         topicName: countVal === 'all' ? 'Toàn bộ đề' : `${pool.length} câu ngẫu nhiên`,
         timeLimitMinutes: timerVal,
         shuffleQuestions: false, // already shuffled above if requested
-        shuffleOptions: shuffleOpt
+        shuffleOptions: shuffleOpt,
+        instantFeedback: false
       });
     });
 
@@ -996,7 +1025,8 @@
         topicName,
         timeLimitMinutes: timerVal,
         shuffleQuestions: shuffleQ,
-        shuffleOptions: shuffleOpt
+        shuffleOptions: shuffleOpt,
+        instantFeedback: true
       });
     });
 
@@ -1054,7 +1084,8 @@
         topicName: `${missed.length} câu cần ôn lại`,
         timeLimitMinutes: 0,
         shuffleQuestions: true,
-        shuffleOptions: false
+        shuffleOptions: false,
+        instantFeedback: Boolean(state.quiz.instantFeedback)
       });
     });
 
