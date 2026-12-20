@@ -914,6 +914,146 @@ window.QUIZ_DATA = {
         "slides/slide-56.jpg",
         "slides/slide-57.jpg"
       ]
+    },
+    {
+      "id": "q-c4-vd4-dhr",
+      "label": "VD 4 (4.1.1)",
+      "topicId": "chuong-4-vi-phan",
+      "topicName": "Chương 4.1: Đạo hàm riêng & Vi phân hàm hai biến",
+      "question": "Tính các đạo hàm riêng cấp hai của hàm số $f(x; y) = x^5 y^2 - 2x^3 y^3 + 5xy^4$ tại $(0; -1)$.",
+      "options": {
+        "A": "$f''_{x^2}(0; -1) = 0;\\; f''_{xy}(0; -1) = -20;\\; f''_{y^2}(0; -1) = 0.$",
+        "B": "$f''_{x^2}(0; -1) = 0;\\; f''_{xy}(0; -1) = 20;\\; f''_{y^2}(0; -1) = 0.$",
+        "C": "$f''_{x^2}(0; -1) = -20;\\; f''_{xy}(0; -1) = 0;\\; f''_{y^2}(0; -1) = 0.$",
+        "D": "$f''_{x^2}(0; -1) = 0;\\; f''_{xy}(0; -1) = -20;\\; f''_{y^2}(0; -1) = 60.$"
+      },
+      "correctAnswer": "A",
+      "solutionSteps": [
+        "$\\begin{cases} f'_x = 5x^4 y^2 - 6x^2 y^3 + 5y^4 \\\\ f'_y = 2x^5 y - 6x^3 y^2 + 20xy^3 \\end{cases} \\Rightarrow \\begin{cases} f''_{x^2} = 20x^3 y^2 - 12xy^3 \\\\ f''_{xy} = 10x^4 y - 18x^2 y^2 + 20y^3 \\\\ f''_{y^2} = 2x^5 - 12x^3 y + 60xy^2 \\end{cases}$",
+        "Thay $(x; y) = (0; -1)$: $f''_{x^2}(0; -1) = 0;\\; f''_{xy}(0; -1) = -20;\\; f''_{y^2}(0; -1) = 0 \\rightarrow A.$"
+      ],
+      "slides": [
+        "slides/slide-22.jpg",
+        "slides/slide-23.jpg"
+      ]
+    },
+    {
+      "id": "q-c4-vd5-dhr",
+      "label": "VD 5 (4.1.1)",
+      "topicId": "chuong-4-vi-phan",
+      "topicName": "Chương 4.1: Đạo hàm riêng & Vi phân hàm hai biến",
+      "question": "Tính các đạo hàm riêng cấp hai của hàm số $z = e^{xy^2}$.",
+      "options": {
+        "A": "$z''_{x^2} = y^2 e^{xy^2};\\; z''_{xy} = (2y + 2xy^3)e^{xy^2};\\; z''_{y^2} = (2x + 4x^2 y^2)e^{xy^2}.$",
+        "B": "$z''_{x^2} = y^4 e^{xy^2};\\; z''_{xy} = (2y + 2xy^3)e^{xy^2};\\; z''_{y^2} = (2x + 4x^2 y^2)e^{xy^2}.$",
+        "C": "$z''_{x^2} = y^4 e^{xy^2};\\; z''_{xy} = 2xy^3 e^{xy^2};\\; z''_{y^2} = (2x + 4x^2 y^2)e^{xy^2}.$",
+        "D": "$z''_{x^2} = y^4 e^{xy^2};\\; z''_{xy} = (2y + 2xy^3)e^{xy^2};\\; z''_{y^2} = 4x^2 y^2 e^{xy^2}.$"
+      },
+      "correctAnswer": "B",
+      "solutionSteps": [
+        "$\\begin{cases} z'_x = (xy^2)'_x \\cdot e^{xy^2} = y^2 e^{xy^2} \\\\ z'_y = (xy^2)'_y \\cdot e^{xy^2} = 2xy e^{xy^2} \\end{cases}$",
+        "$\\Rightarrow \\begin{cases} z''_{x^2} = y^4 e^{xy^2} \\\\ z''_{xy} = (2y + 2xy^3)e^{xy^2} \\\\ z''_{y^2} = (2x + 4x^2 y^2)e^{xy^2} \\end{cases} \\rightarrow B.$"
+      ],
+      "slides": [
+        "slides/slide-24.jpg"
+      ]
+    },
+    {
+      "id": "q-c4-vd8-vp",
+      "label": "VD 8 (4.1.2)",
+      "topicId": "chuong-4-vi-phan",
+      "topicName": "Chương 4.1: Đạo hàm riêng & Vi phân hàm hai biến",
+      "question": "Tính vi phân cấp hai của hàm số $f(x; y) = 2x^3 + 3x^2 y - 4y^5$ tại $(2; -1)$.",
+      "options": {
+        "A": "$d^2 f(2; -1) = 18dx^2 + 12dxdy + 80dy^2.$",
+        "B": "$d^2 f(2; -1) = 18dx^2 + 24dxdy - 80dy^2.$",
+        "C": "$d^2 f(2; -1) = 18dx^2 + 24dxdy + 80dy^2.$",
+        "D": "$d^2 f(2; -1) = 30dx^2 + 24dxdy + 80dy^2.$"
+      },
+      "correctAnswer": "C",
+      "solutionSteps": [
+        "$\\begin{cases} f'_x = 6x^2 + 6xy \\\\ f'_y = 3x^2 - 20y^4 \\end{cases} \\Rightarrow \\begin{cases} f''_{x^2} = 12x + 6y \\\\ f''_{xy} = 6x \\\\ f''_{y^2} = -80y^3 \\end{cases}$",
+        "Tại $(2; -1)$: $f''_{x^2}(2; -1) = 18,\\; f''_{xy}(2; -1) = 12,\\; f''_{y^2}(2; -1) = 80.$",
+        "$\\Rightarrow d^2 f(2; -1) = 18dx^2 + 2 \\cdot 12dxdy + 80dy^2 = 18dx^2 + 24dxdy + 80dy^2 \\rightarrow C.$"
+      ],
+      "slides": [
+        "slides/slide-27.jpg",
+        "slides/slide-28.jpg"
+      ]
+    },
+    {
+      "id": "q-c4-vd1-cttd",
+      "label": "VD 1 (4.2.1)",
+      "topicId": "chuong-4-cuc-tri-tu-do",
+      "topicName": "Chương 4.2.1: Cực trị tự do hàm hai biến",
+      "question": "Tìm cực trị của hàm số $f(x; y) = -x^3 + y^2 + 3x - 4y + 1$. Khẳng định đúng là",
+      "options": {
+        "A": "$f(x; y)$ đạt cực đại tại $M_2(-1; 2)$ và không đạt cực trị tại $M_1(1; 2)$.",
+        "B": "$f(x; y)$ đạt cực tiểu tại $M_2(-1; 2)$ và không đạt cực trị tại $M_1(1; 2)$.",
+        "C": "$f(x; y)$ đạt cực tiểu tại $M_1(1; 2)$ và cực đại tại $M_2(-1; 2)$.",
+        "D": "$f(x; y)$ đạt cực đại tại $M_1(1; 2)$ và không đạt cực trị tại $M_2(-1; 2)$."
+      },
+      "correctAnswer": "B",
+      "solutionSteps": [
+        "Tìm điểm dừng: $\\begin{cases} f'_x = -3x^2 + 3 = 0 \\\\ f'_y = 2y - 4 = 0 \\end{cases} \\Rightarrow M_1(1; 2),\\; M_2(-1; 2).$",
+        "Tính đạo hàm riêng cấp hai: $A = f''_{x^2} = -6x,\\; B = f''_{xy} = 0,\\; C = f''_{y^2} = 2 \\Rightarrow \\Delta = -12x.$",
+        "Tại $M_1(1; 2): \\Delta = -12 < 0 \\Rightarrow M_1$ không là điểm cực trị. Tại $M_2(-1; 2): \\Delta = 12 > 0,\\; A = 6 > 0 \\Rightarrow M_2$ là điểm cực tiểu $\\rightarrow B.$"
+      ],
+      "slides": [
+        "slides/slide-34.jpg",
+        "slides/slide-35.jpg",
+        "slides/slide-36.jpg",
+        "slides/slide-37.jpg"
+      ]
+    },
+    {
+      "id": "q-c4-vd2-cttd",
+      "label": "VD 2 (4.2.1)",
+      "topicId": "chuong-4-cuc-tri-tu-do",
+      "topicName": "Chương 4.2.1: Cực trị tự do hàm hai biến",
+      "question": "Tìm cực trị của hàm số $z = 3x^2 y + y^3 - 3x^2 - 3y^2 + 5$. Khẳng định đúng là",
+      "options": {
+        "A": "$z$ đạt cực tiểu tại $(0; 0)$, cực đại tại $(0; 2)$, và không đạt cực trị tại $(1; 1), (-1; 1)$.",
+        "B": "$z$ đạt cực đại tại $(1; 1), (-1; 1)$ và không đạt cực trị tại $(0; 0), (0; 2)$.",
+        "C": "$z$ đạt cực tiểu tại $(0; 0), (0; 2)$ và cực đại tại $(1; 1), (-1; 1)$.",
+        "D": "$z$ đạt cực đại tại $(0; 0)$, cực tiểu tại $(0; 2)$, và không đạt cực trị tại $(1; 1), (-1; 1)$."
+      },
+      "correctAnswer": "D",
+      "solutionSteps": [
+        "Tìm điểm dừng: $\\begin{cases} z'_x = 6xy - 6x = 0 \\\\ z'_y = 3x^2 + 3y^2 - 6y = 0 \\end{cases} \\Rightarrow M_1(0; 0),\\; M_2(0; 2),\\; M_3(1; 1),\\; M_4(-1; 1).$",
+        "Tính đạo hàm riêng cấp hai: $A = 6y - 6,\\; B = 6x,\\; C = 6y - 6 \\Rightarrow \\Delta = (6y - 6)^2 - 36x^2.$",
+        "Tại $(0; 0): \\Delta = 36 > 0,\\; A = -6 < 0 \\Rightarrow$ cực đại. Tại $(0; 2): \\Delta = 36 > 0,\\; A = 6 > 0 \\Rightarrow$ cực tiểu. Tại $(1; 1), (-1; 1): \\Delta = -36 < 0 \\Rightarrow$ không đạt cực trị $\\rightarrow D.$"
+      ],
+      "slides": [
+        "slides/slide-38.jpg",
+        "slides/slide-39.jpg"
+      ]
+    },
+    {
+      "id": "q-c4-vd5-ctdk",
+      "label": "VD 5 (4.2.2)",
+      "topicId": "chuong-4-cuc-tri-dieu-kien",
+      "topicName": "Chương 4.2.2: Cực trị có điều kiện (Lagrange)",
+      "question": "Tìm cực trị của hàm số $f(x; y) = x + 3y + 2$ thỏa điều kiện $x^2 + y^2 = 10$. Khẳng định đúng là",
+      "options": {
+        "A": "$f(x; y)$ đạt cực đại tại $M_1(1; 3)$ và cực tiểu tại $M_2(-1; -3)$.",
+        "B": "$f(x; y)$ đạt cực tiểu tại $M_1(1; 3)$ và cực đại tại $M_2(-1; -3)$.",
+        "C": "$f(x; y)$ đạt cực đại tại $M_1(3; 1)$ và cực tiểu tại $M_2(-3; -1)$.",
+        "D": "$f(x; y)$ đạt cực tiểu tại $M_1(3; 1)$ và cực đại tại $M_2(-3; -1)$."
+      },
+      "correctAnswer": "A",
+      "solutionSteps": [
+        "$L(x; y) = x + 3y + 2 + \\lambda(x^2 + y^2 - 10) \\Rightarrow \\begin{cases} L'_x = 1 + 2\\lambda x = 0 \\\\ L'_y = 3 + 2\\lambda y = 0 \\\\ x^2 + y^2 = 10 \\end{cases} \\Rightarrow M_1(1; 3)\\; (\\lambda_1 = -\\frac{1}{2}),\\; M_2(-1; -3)\\; (\\lambda_2 = \\frac{1}{2}).$",
+        "$d^2 L(x; y) = 2\\lambda(dx^2 + dy^2).$",
+        "Tại $M_1(1; 3): d^2 L(M_1) = -(dx^2 + dy^2) < 0 \\Rightarrow$ cực đại. Tại $M_2(-1; -3): d^2 L(M_2) = dx^2 + dy^2 > 0 \\Rightarrow$ cực tiểu $\\rightarrow A.$"
+      ],
+      "slides": [
+        "slides/slide-48.jpg",
+        "slides/slide-49.jpg",
+        "slides/slide-50.jpg",
+        "slides/slide-51.jpg",
+        "slides/slide-52.jpg"
+      ]
     }
   ]
 };
